@@ -1,6 +1,22 @@
 import copy
 import logging
+import os
+import safetensors.torch
+import os
 import torch
+import safetensors.torch
+
+_LOCAL_CLIP_PATH = "/home/qiandingh/Master/CIL/Reproduction/BOFA/cache_dir/models--timm--vit_base_patch16_clip_224.laion400m_e32/snapshots/f07dd91aded299f886ab2e484b7fb84de65fc46d/open_clip_model.safetensors"
+
+def _load_local_clip():
+    import open_clip
+    model, _, preprocess = open_clip.create_model_and_transforms('ViT-B-16', pretrained=None)
+    tokenizer = open_clip.get_tokenizer('ViT-B-16')
+    if os.path.exists(_LOCAL_CLIP_PATH):
+        state_dict = safetensors.torch.load_file(_LOCAL_CLIP_PATH)
+        model.load_state_dict(state_dict, strict=False)
+    return model, preprocess, tokenizer
+
 from sympy import false
 from torch import nn
 from backbone.linears import SimpleLinear, SplitCosineLinear, CosineLinear,SimpleContinualLinear,EaseCosineLinear, TunaLinear
@@ -15,6 +31,17 @@ import random
 random.seed(1993)
 import types
 
+_LOCAL_CLIP_PATH = "/home/qiandingh/Master/CIL/Reproduction/BOFA/cache_dir/models--timm--vit_base_patch16_clip_224.laion400m_e32/snapshots/f07dd91aded299f886ab2e484b7fb84de65fc46d/open_clip_model.safetensors"
+
+def _load_local_clip():
+    import open_clip
+    model, _, preprocess = open_clip.create_model_and_transforms('ViT-B-16', pretrained=None)
+    tokenizer = open_clip.get_tokenizer('ViT-B-16')
+    if os.path.exists(_LOCAL_CLIP_PATH):
+        state_dict = safetensors.torch.load_file(_LOCAL_CLIP_PATH)
+        model.load_state_dict(state_dict, strict=False)
+    return model, preprocess, tokenizer
+
 def get_convnet(args, pretrained=False):
 
     backbone_name = args["backbone_type"].lower()
@@ -22,8 +49,7 @@ def get_convnet(args, pretrained=False):
         print('Using CLIP model as the backbone')
         import open_clip
         if backbone_name == 'clip':
-            model, _, preprocess = open_clip.create_model_and_transforms('ViT-B-16', pretrained='laion400m_e32')
-            tokenizer = open_clip.get_tokenizer('ViT-B-16')
+            model, preprocess, tokenizer = _load_local_clip()
             model.out_dim = 512
             return model, preprocess, tokenizer
         elif backbone_name=='clip_laion2b':
@@ -546,7 +572,7 @@ class CodaPromptVitNet(nn.Module):
         super(CodaPromptVitNet, self).__init__()
         self.args = args
         import open_clip
-        basic_model, _, preprocess = open_clip.create_model_and_transforms('ViT-B-16', pretrained='laion400m_e32')
+        basic_model, preprocess, _ = _load_local_clip()
         basic_model.load_state_dict(torch.load('./c.pth'))
         state_dict = basic_model.state_dict()
         vision_width = state_dict["visual.conv1.weight"].shape[0]
@@ -617,7 +643,7 @@ class PromptVitNet(nn.Module):
     def __init__(self, args, pretrained):
         super().__init__()
         import open_clip
-        basic_model, _, preprocess = open_clip.create_model_and_transforms('ViT-B-16', pretrained='laion400m_e32')
+        basic_model, preprocess, _ = _load_local_clip()
 
       #  basic_model.load_state_dict(torch.load('./c.pth'))
         state_dict = basic_model.state_dict()
@@ -677,7 +703,7 @@ class DualpromptVitNet(nn.Module):
     def __init__(self, args, pretrained):
         super().__init__()
         import open_clip
-        basic_model, _, preprocess = open_clip.create_model_and_transforms('ViT-B-16', pretrained='laion400m_e32')
+        basic_model, preprocess, _ = _load_local_clip()
 
         basic_model.load_state_dict(torch.load('./c.pth'))
         state_dict = basic_model.state_dict()
@@ -735,7 +761,7 @@ class DualpromptVitNet(nn.Module):
 
 def getbackbone():
     import open_clip
-    basic_model, _, preprocess = open_clip.create_model_and_transforms('ViT-B-16', pretrained='laion400m_e32')
+    basic_model, preprocess, _ = _load_local_clip()
     basic_model.load_state_dict(torch.load('./c.pth'))
     state_dict = basic_model.state_dict()
     vision_width = state_dict["visual.conv1.weight"].shape[0]
@@ -1516,7 +1542,20 @@ class BofaAdapter(BaseNet):
         for cls in self.classifier_list:
             cls_results.append(cls(norm_input_features))
 
-        aligned_features = self.olf_layer.eval_forward(input_features)  # (batch, 512)
+        # DOL-CIL-bofa 验证：模拟 _historical_pair_fusion 行为
+        import torch.nn.functional as F
+        w_list_len = len(self.olf_layer.W_list)
+        w_task_norm = self.olf_layer.W_task.norm().item()
+        w_fusion_norm = self.olf_layer.W_fusion.norm().item()
+        print(f"[VERIFY] encode_image_eval called: W_list_len={w_list_len}, "
+              f"W_task_norm={w_task_norm:.4f}, W_fusion_norm={w_fusion_norm:.4f}")
+        if w_list_len == 0:
+            print(f"[VERIFY] Using W_task (DOL path)")
+            aligned_features = (F.linear(input_features, self.olf_layer.W_task),
+                                F.linear(input_features, self.olf_layer.W_task))
+        else:
+            print(f"[VERIFY] Using eval_forward (normal path)")
+            aligned_features = self.olf_layer.eval_forward(input_features)
 
         return aligned_features, cls_results
 
@@ -1655,7 +1694,7 @@ class EaseNet(nn.Module):
         self.args = args
         self._device = args["device"][0]
         import open_clip
-        basic_model, _, _ = open_clip.create_model_and_transforms("ViT-B-16", pretrained='laion400m_e32')
+        basic_model, _, _ = _load_local_clip()
         basic_model.load_state_dict(torch.load("./c.pth", map_location="cpu"))
         sd = basic_model.state_dict()
 
@@ -1795,7 +1834,7 @@ class TUNANet(nn.Module):
         self._device = args["device"][0]
 
         import open_clip
-        basic_model, _, _ = open_clip.create_model_and_transforms("ViT-B-16", pretrained='laion400m_e32')
+        basic_model, _, _ = _load_local_clip()
         basic_model.load_state_dict(torch.load(".p/c.pth", map_location="cpu"))
         sd = basic_model.state_dict()
 
@@ -1925,7 +1964,7 @@ class AdapterVitNet(BaseNet):
         self.args = args
         self._device = args["device"][0]
         import open_clip
-        basic_model, _, _ = open_clip.create_model_and_transforms("ViT-B-16", pretrained='laion400m_e32')
+        basic_model, _, _ = _load_local_clip()
 
         ckpt_path = args.get("clip_ckpt_path", "./c.pth")
         basic_model.load_state_dict(torch.load(ckpt_path, map_location="cpu"), strict=True)
@@ -2045,7 +2084,7 @@ class SSFVitNet(BaseNet):
 
 
         import open_clip
-        basic_model, _, _ = open_clip.create_model_and_transforms("ViT-B-16", pretrained='laion400m_e32')
+        basic_model, _, _ = _load_local_clip()
 
         ckpt_path = args.get("clip_ckpt_path", "./c.pth")
         basic_model.load_state_dict(torch.load(ckpt_path, map_location="cpu"), strict=True)
@@ -2136,7 +2175,7 @@ class VPTVitNet(BaseNet):
         self.args = args
         self._device = args["device"][0]
         import open_clip
-        basic_model, _, _ = open_clip.create_model_and_transforms("ViT-B-16", pretrained='laion400m_e32')
+        basic_model, _, _ = _load_local_clip()
 
         ckpt_path = args.get("clip_ckpt_path", "./c.pth")
         basic_model.load_state_dict(torch.load(ckpt_path, map_location="cpu"), strict=True)
@@ -2303,8 +2342,7 @@ class VitNet(BaseNet):
 #aper
 def get_vitbackbone(args, pretrained=False):
     _device = args["device"][0]
-    import open_clip
-    basic_model, _, _ = open_clip.create_model_and_transforms("ViT-B-16", pretrained='laion400m_e32')
+    basic_model, _, _ = _load_local_clip()
 
     ckpt_path = args.get("clip_ckpt_path", "./c.pth")
     basic_model.load_state_dict(torch.load(ckpt_path, map_location="cpu"), strict=True)

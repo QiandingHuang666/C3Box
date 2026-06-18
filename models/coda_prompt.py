@@ -55,7 +55,7 @@ class Learner(BaseLearner):
         logging.info("Learning on {}-{}".format(self._known_classes, self._total_classes))
 
         train_dataset = data_manager.get_dataset(np.arange(self._known_classes, self._total_classes), source="train",
-                                                 mode="train", appendent=self._get_memory())
+                                                 mode="train")
         self.train_dataset = train_dataset
         self.data_manager = data_manager
         self.train_loader = DataLoader(train_dataset, batch_size=self.batch_size, shuffle=True, drop_last=True,
@@ -70,7 +70,6 @@ class Learner(BaseLearner):
         self._train(self.train_loader, self.test_loader)
         if len(self._multiple_gpus) > 1:
             self._network = self._network.module
-        self.build_rehearsal_memory(data_manager, self.samples_per_class)
 
     def _train(self, train_loader, test_loader):
         self._network.to(self._device)
@@ -124,7 +123,7 @@ class Learner(BaseLearner):
                 logits, prompt_loss = self._network(inputs, train=True)
                 logits = logits[:, :self._total_classes]
 
-             #   logits[:, :self._known_classes] = float('-inf')
+                logits[:, :self._known_classes] = float('-inf')
                 dw_cls = self.dw_k[-1 * torch.ones(targets.size()).long()]
                 loss_supervised = (F.cross_entropy(logits, targets.long()) * dw_cls).mean()
 

@@ -12,7 +12,7 @@ import random
 random.seed(1993)
 np.random.seed(1993)
 
-num_workers = 8
+num_workers = 4
 
 
 class Learner(BaseLearner):

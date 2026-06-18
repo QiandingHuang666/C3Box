@@ -28,8 +28,8 @@ class iCIFAR10(iData):
     class_order = np.arange(10).tolist()
 
     def download_data(self):
-        train_dataset = datasets.cifar.CIFAR10("./data", train=True, download=True)
-        test_dataset = datasets.cifar.CIFAR10("./data", train=False, download=True)
+        train_dataset = datasets.cifar.CIFAR10("./data", train=True, download=False)
+        test_dataset = datasets.cifar.CIFAR10("./data", train=False, download=False)
         self.train_data, self.train_targets = train_dataset.data, np.array(
             train_dataset.targets
         )
@@ -56,8 +56,8 @@ class iCIFAR10(iData):
 #     class_order = np.arange(100).tolist()
 
 #     def download_data(self):
-#         train_dataset = datasets.cifar.CIFAR100("./data", train=True, download=True)
-#         test_dataset = datasets.cifar.CIFAR100("./data", train=False, download=True)
+#         train_dataset = datasets.cifar.CIFAR100("./data", train=True, download=False)
+#         test_dataset = datasets.cifar.CIFAR100("./data", train=False, download=False)
 #         self.train_data, self.train_targets = train_dataset.data, np.array(
 #             train_dataset.targets
 #         )
@@ -75,10 +75,10 @@ class iCIFAR100(iData):
     ]
     test_trsf = train_trsf
     def download_data(self,preprocess=None):
-       # trainset = datasets.CIFAR100(root='"./data"', train=True, download=True)
-       # testset = datasets.CIFAR100(root='"./data"', train=False, download=True)
-        trainset = datasets.CIFAR100(root="[DATA-PATH]/train/", train=True, download=False)
-        testset = datasets.CIFAR100(root="[DATA-PATH]/val/", train=False, download=False)
+       # trainset = datasets.CIFAR100(root='"./data"', train=True, download=False)
+       # testset = datasets.CIFAR100(root='"./data"', train=False, download=False)
+        trainset = datasets.CIFAR100(root="/home/qiandingh/Master/dataset/newdata/cifar100/train/", train=True, download=False)
+        testset = datasets.CIFAR100(root="/home/qiandingh/Master/dataset/newdata/cifar100/test/", train=False, download=False)
         self.train_data, self.train_targets = trainset.data, np.array(trainset.targets)
         self.test_data, self.test_targets = testset.data, np.array(testset.targets)
 
@@ -126,8 +126,8 @@ class iCIFAR224(iData):
     class_order = np.arange(100).tolist()
 
     def download_data(self):
-        train_dataset = datasets.cifar.CIFAR100("[DATA-PATH]/train/", train=True, download=True)
-        test_dataset = datasets.cifar.CIFAR100("[DATA-PATH]/val/", train=False, download=True)
+        train_dataset = datasets.cifar.CIFAR100("/home/qiandingh/Master/dataset/newdata/cifar100/", train=True, download=False)
+        test_dataset = datasets.cifar.CIFAR100("/home/qiandingh/Master/dataset/newdata/cifar100/", train=False, download=False)
         self.train_data, self.train_targets = train_dataset.data, np.array(
             train_dataset.targets
         )
@@ -154,9 +154,8 @@ class iImageNet1000(iData):
     class_order = np.arange(1000).tolist()
 
     def download_data(self):
-        assert 0, "You should specify the folder of your dataset"
-        train_dir = "[DATA-PATH]/train/"
-        test_dir = "[DATA-PATH]/val/"
+        train_dir = "/home/qiandingh/Master/dataset/newdata/imagenet/train/"
+        test_dir = "/home/qiandingh/Master/dataset/newdata/imagenet/test/"
 
         train_dset = datasets.ImageFolder(train_dir)
         test_dset = datasets.ImageFolder(test_dir)
@@ -183,9 +182,8 @@ class iImageNet100(iData):
     class_order = np.arange(1000).tolist()
 
     def download_data(self):
-        assert 0, "You should specify the folder of your dataset"
-        train_dir = "[DATA-PATH]/train/"
-        test_dir = "[DATA-PATH]/val/"
+        train_dir = "/home/qiandingh/Master/dataset/newdata/mini-imagenet/train/"
+        test_dir = "/home/qiandingh/Master/dataset/newdata/mini-imagenet/test/"
 
         train_dset = datasets.ImageFolder(train_dir)
         test_dset = datasets.ImageFolder(test_dir)
@@ -205,9 +203,8 @@ class iImageNetR(iData):
     class_order = np.arange(200).tolist()
 
     def download_data(self):
-        # assert 0, "You should specify the folder of your dataset"
-        train_dir = "[DATA-PATH]/train/"
-        test_dir = "[DATA-PATH]/val/"
+        train_dir = "/home/qiandingh/Master/dataset/newdata/imagenet-r/train/"
+        test_dir = "/home/qiandingh/Master/dataset/newdata/imagenet-r/test/"
 
         train_dset = datasets.ImageFolder(train_dir)
         test_dset = datasets.ImageFolder(test_dir)
@@ -229,9 +226,8 @@ class iImageNetA(iData):
     class_order = np.arange(200).tolist()
 
     def download_data(self):
-        # assert 0, "You should specify the folder of your dataset"
-        train_dir = "[DATA-PATH]/train/"
-        test_dir ="[DATA-PATH]/val/"
+        train_dir = "/home/qiandingh/Master/dataset/newdata/imagenet-a/train/"
+        test_dir = "/home/qiandingh/Master/dataset/newdata/imagenet-a/test/"
 
         train_dset = datasets.ImageFolder(train_dir)
         test_dset = datasets.ImageFolder(test_dir)
@@ -253,9 +249,8 @@ class objectnet(iData):
     class_order = np.arange(200).tolist()
 
     def download_data(self):
-        # assert 0, "You should specify the folder of your dataset"
-        train_dir ="[DATA-PATH]/train/"
-        test_dir ="[DATA-PATH]/val/"
+        train_dir = "/home/qiandingh/Master/dataset/newdata/objectnet/train/"
+        test_dir = "/home/qiandingh/Master/dataset/newdata/objectnet/test/"
 
         train_dset = datasets.ImageFolder(train_dir)
         test_dset = datasets.ImageFolder(test_dir)
@@ -276,9 +271,8 @@ class CUB(iData):
     class_order = np.arange(200).tolist()
 
     def download_data(self):
-        # assert 0, "You should specify the folder of your dataset"
-        train_dir ="[DATA-PATH]/train/"
-        test_dir = "[DATA-PATH]/val/"
+        train_dir = "/home/qiandingh/Master/dataset/newdata/cub/train/"
+        test_dir = "/home/qiandingh/Master/dataset/newdata/cub/test/"
 
         train_dset = datasets.ImageFolder(train_dir)
         test_dset = datasets.ImageFolder(test_dir)
@@ -298,9 +292,8 @@ class Caltech101(iData):
     class_order = np.arange(100).tolist()
 
     def download_data(self):
-        # assert 0, "You should specify the folder of your dataset"
-        train_dir ="[DATA-PATH]/train/"
-        test_dir ="[DATA-PATH]/val/"
+        train_dir = "/home/qiandingh/Master/dataset/newdata/caltech101/train/"
+        test_dir = "/home/qiandingh/Master/dataset/newdata/caltech101/test/"
 
         train_dset = datasets.ImageFolder(train_dir)
         test_dset = datasets.ImageFolder(test_dir)
@@ -320,9 +313,8 @@ class Food101(iData):
     class_order = np.arange(100).tolist()
 
     def download_data(self):
-        # assert 0, "You should specify the folder of your dataset"
-        train_dir ="[DATA-PATH]/train/"
-        test_dir ="[DATA-PATH]/val/"
+        train_dir = "/home/qiandingh/Master/dataset/newdata/food101/train/"
+        test_dir = "/home/qiandingh/Master/dataset/newdata/food101/test/"
 
         train_dset = datasets.ImageFolder(train_dir)
         test_dset = datasets.ImageFolder(test_dir)
@@ -342,9 +334,8 @@ class Flowers(iData):
     class_order = np.arange(100).tolist()
 
     def download_data(self):
-        # assert 0, "You should specify the folder of your dataset"
-        train_dir = "[DATA-PATH]/train/"
-        test_dir ="[DATA-PATH]/val/"
+        train_dir = "/home/qiandingh/Master/dataset/newdata/flowers/train/"
+        test_dir = "/home/qiandingh/Master/dataset/newdata/flowers/test/"
 
         train_dset = datasets.ImageFolder(train_dir)
         test_dset = datasets.ImageFolder(test_dir)
@@ -364,9 +355,8 @@ class Aircraft(iData):
     class_order = np.arange(100).tolist()
 
     def download_data(self):
-        # assert 0, "You should specify the folder of your dataset"
-        train_dir = "[DATA-PATH]/train/"
-        test_dir = "[DATA-PATH]/val/"
+        train_dir = "/home/qiandingh/Master/dataset/newdata/aircraft/train/"
+        test_dir = "/home/qiandingh/Master/dataset/newdata/aircraft/test/"
 
         train_dset = datasets.ImageFolder(train_dir)
         test_dset = datasets.ImageFolder(test_dir)
@@ -386,9 +376,8 @@ class UCF101(iData):
     class_order = np.arange(100).tolist()
 
     def download_data(self):
-        # assert 0, "You should specify the folder of your dataset"
-        train_dir ="[DATA-PATH]/train/"
-        test_dir = "[DATA-PATH]/val/"
+        train_dir = "/home/qiandingh/Master/dataset/newdata/ucf/train/"
+        test_dir = "/home/qiandingh/Master/dataset/newdata/ucf/test/"
 
         train_dset = datasets.ImageFolder(train_dir)
         test_dset = datasets.ImageFolder(test_dir)
@@ -408,9 +397,8 @@ class StanfordCars(iData):
     class_order = np.arange(100).tolist()
 
     def download_data(self):
-        # assert 0, "You should specify the folder of your dataset"
-        train_dir = "[DATA-PATH]/train/"
-        test_dir ="[DATA-PATH]/val/"
+        train_dir = "/home/qiandingh/Master/dataset/newdata/cars/train/"
+        test_dir = "/home/qiandingh/Master/dataset/newdata/cars/test/"
 
         train_dset = datasets.ImageFolder(train_dir)
         test_dset = datasets.ImageFolder(test_dir)
@@ -431,9 +419,8 @@ class TV100(iData):
     class_order = np.arange(100).tolist()
 
     def download_data(self):
-        # assert 0, "You should specify the folder of your dataset"
-        train_dir ="[DATA-PATH]/train/"
-        test_dir = "[DATA-PATH]/val/"
+        train_dir = "/home/qiandingh/Master/dataset/newdata/tv/train/"
+        test_dir = "/home/qiandingh/Master/dataset/newdata/tv/test/"
 
         train_dset = datasets.ImageFolder(train_dir)
         test_dset = datasets.ImageFolder(test_dir)
@@ -453,9 +440,8 @@ class SUN(iData):
     class_order = np.arange(300).tolist()
 
     def download_data(self):
-        # assert 0, "You should specify the folder of your dataset"
-        train_dir = "[DATA-PATH]/train/"
-        test_dir =" [DATA-PATH]/val/"
+        train_dir = "/home/qiandingh/Master/dataset/newdata/sun/train/"
+        test_dir = "/home/qiandingh/Master/dataset/newdata/sun/test/"
 
         train_dset = datasets.ImageFolder(train_dir)
         test_dset = datasets.ImageFolder(test_dir)
@@ -475,9 +461,8 @@ class omnibenchmark(iData):
     class_order = np.arange(300).tolist()
 
     def download_data(self):
-        # assert 0, "You should specify the folder of your dataset"
-        train_dir = "[DATA-PATH]/train/"
-        test_dir = "[DATA-PATH]/val/"
+        train_dir = "/home/qiandingh/Master/dataset/newdata/omnibenchmark/train/"
+        test_dir = "/home/qiandingh/Master/dataset/newdata/omnibenchmark/test/"
 
         train_dset = datasets.ImageFolder(train_dir)
         test_dset = datasets.ImageFolder(test_dir)
@@ -495,9 +480,8 @@ class vtab(iData):
     class_order = np.arange(50).tolist()
 
     def download_data(self):
-        # assert 0, "You should specify the folder of your dataset"
-        train_dir = "[DATA-PATH]/train/"
-        test_dir = "[DATA-PATH]/val/"
+        train_dir = "/home/qiandingh/Master/dataset/newdata/vtab/train/"
+        test_dir = "/home/qiandingh/Master/dataset/newdata/vtab/test/"
 
         train_dset = datasets.ImageFolder(train_dir)
         test_dset = datasets.ImageFolder(test_dir)

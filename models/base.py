@@ -330,10 +330,12 @@ class BaseLearner(object):
             vectors = (vectors.T / (np.linalg.norm(vectors.T, axis=0) + EPSILON)).T
             class_mean = np.mean(vectors, axis=0)
 
+            m_eff = min(m, len(vectors))
+
             # Select
             selected_exemplars = []
             exemplar_vectors = []  # [n, feature_dim]
-            for k in range(1, m + 1):
+            for k in range(1, m_eff + 1):
                 S = np.sum(
                     exemplar_vectors, axis=0
                 )  # [feature_dim] sum of selected exemplars vectors
@@ -356,7 +358,7 @@ class BaseLearner(object):
             # uniques = np.unique(selected_exemplars, axis=0)
             # print('Unique elements: {}'.format(len(uniques)))
             selected_exemplars = np.array(selected_exemplars)
-            exemplar_targets = np.full(m, class_idx)
+            exemplar_targets = np.full(m_eff, class_idx)
             self._data_memory = (
                 np.concatenate((self._data_memory, selected_exemplars))
                 if len(self._data_memory) != 0

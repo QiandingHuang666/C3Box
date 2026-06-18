@@ -28,9 +28,11 @@ def _train(args):
 
     logfilename = "logs/{}/{}/{}/{}/{}_{}_{}".format(args["model_name"], args["dataset"], 
         init_cls, args["increment"], args["prefix"], args["seed"],args["backbone_type"],)
+    for h in logging.root.handlers[:]:
+        logging.root.removeHandler(h)
     logging.basicConfig(level=logging.INFO,format="%(asctime)s [%(filename)s] => %(message)s",
         handlers=[
-            logging.FileHandler(filename=logfilename + ".log"),
+            logging.FileHandler(filename=logfilename + ".log", mode="w"),
             logging.StreamHandler(sys.stdout),
         ],
     )
